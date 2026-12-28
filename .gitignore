@@ -1,0 +1,8 @@
+# Claude Code 설정
+.claude/
+
+# IntelliJ IDEA 설정
+.idea/
+
+# Obsidian 설정
+docs/.obsidian/
