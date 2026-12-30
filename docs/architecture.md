@@ -391,7 +391,7 @@ DB 이름은 사용자 DB가 `trading_supporter_user`, 시세 DB가 `trading_sup
 
 **다시 검토할 때**
 
-- 매물대와 지지·저항을 Lightweight Charts로 그릴 수 있는지 단계 1에서 시험한다. 안 되면 차트를 다시 고른다.
+- 매물대와 지지·저항을 Lightweight Charts로 그릴 수 있는지 시험했고, 그릴 수 있어 그대로 쓴다(2026-12-30). 띠는 `attachPrimitive`로 직접 그리고 선은 `createPriceLine`을 쓴다.
 - 단계 5~7에서 폰 브라우저로 써 보고, 웹 화면만으로 충분하면 폰 앱을 만들지 않거나 나누는 기준을 바꾼다.
 
 **차트의 사용 조건**: 라이브러리의 고지문과 tradingview.com 링크를 사용자가 볼 수 있는 곳에 둬야 한다. 차트 위의 로고는 끄고 설정 화면에 둔다.
