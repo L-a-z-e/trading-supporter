@@ -1,0 +1,75 @@
+# PostgreSQL과 MySQL의 속도를 비교하는 시험용 DB. 가짜 데이터만 넣는다.
+# 비밀번호가 없으므로 포트를 열지 않고, 바깥과 통하지 않는 네트워크에 둔다.
+name: db-comparison
+
+x-same-limits: &same-limits
+  cpus: 4
+  mem_limit: 3g
+  memswap_limit: 3g
+  networks: [private]
+
+services:
+  postgres:
+    <<: *same-limits
+    image: postgres:19.0
+    shm_size: 512m
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_DB: market
+    command:
+      - postgres
+      - -c
+      - shared_buffers=768MB # 메모리의 25%. 나머지는 운영체제의 파일 캐시로 쓴다
+      - -c
+      - effective_cache_size=2GB
+      - -c
+      - work_mem=64MB
+      - -c
+      - maintenance_work_mem=512MB
+      - -c
+      - max_wal_size=2GB
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - exchange:/exchange
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U postgres -d market
+      interval: 2s
+      retries: 60
+
+  mysql:
+    <<: *same-limits
+    image: mysql:9.7.4
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      MYSQL_DATABASE: market
+    command:
+      - mysqld
+      - --innodb-buffer-pool-size=2G # MySQL은 파일 캐시 대신 이 메모리에 데이터를 둔다
+      - --innodb-flush-method=O_DIRECT
+      - --innodb-redo-log-capacity=2G
+      - --secure-file-priv=/exchange
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - exchange:/exchange
+    healthcheck:
+      test: mysql -h 127.0.0.1 -u root -e 'SELECT 1' market
+      interval: 2s
+      retries: 60
+
+  # Java 25와 JDBC 드라이버가 함께 들어 있는 이미지라 재는 프로그램을 돌리는 데 쓴다. 컴파일은 run.sh가 맥에서 한다.
+  bench:
+    image: flyway/flyway:13.15-alpine
+    profiles: [bench]
+    networks: [private]
+    entrypoint: ["java", "-cp", "/flyway/drivers/postgresql-42.7.15.jar:/flyway/drivers/mariadb-java-client-2.7.14.jar:/bench", "Bench"]
+    volumes:
+      - ./build:/bench:ro
+
+networks:
+  private:
+    internal: true
+
+volumes:
+  postgres-data:
+  mysql-data:
+  exchange:
