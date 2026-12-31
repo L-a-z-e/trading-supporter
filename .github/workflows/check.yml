@@ -1,0 +1,21 @@
+name: check
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # 앞 커밋에 넣었다가 지운 비밀값도 찾도록 커밋을 모두 받는다.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          # mise.toml의 도구 중 gitleaks만 설치한다.
+          install_args: gitleaks
+      - run: gitleaks git --redact --verbose --no-banner
