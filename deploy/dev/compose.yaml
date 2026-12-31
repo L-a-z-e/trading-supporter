@@ -1,0 +1,73 @@
+# 개발할 때 쓰는 PostgreSQL, Redis, Kafka. 데이터는 지우고 다시 만들어도 된다.
+# 처음 한 번: deploy/create-secrets.sh dev
+# 띄우기: docker compose -f deploy/dev/compose.yaml up -d --wait
+name: trading-supporter-dev
+
+services:
+  postgres:
+    image: postgres:19.0
+    ports: ["127.0.0.1:15432:5432"]
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres-password # 데이터가 비어 있는 첫 실행에만 쓴다
+    secrets: [postgres-password]
+    volumes: [postgres-data:/var/lib/postgresql]
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U postgres
+      interval: 2s
+      retries: 30
+
+  redis:
+    image: redis:8.12.2
+    ports: ["127.0.0.1:16379:6379"]
+    # 비밀번호를 명령의 인자로 넘기면 프로세스 목록에 보이므로, 설정을 표준 입력(-)으로 넘긴다.
+    command:
+      - sh
+      - -c
+      - |
+        exec docker-entrypoint.sh redis-server - <<EOF
+        appendonly yes
+        requirepass $$(cat /run/secrets/redis-password)
+        EOF
+    secrets: [redis-password]
+    volumes: [redis-data:/data]
+    healthcheck:
+      test: REDISCLI_AUTH=$$(cat /run/secrets/redis-password) redis-cli ping | grep -q PONG
+      interval: 2s
+      retries: 30
+
+  kafka:
+    image: apache/kafka:4.4.0
+    ports: ["127.0.0.1:19092:19092"]
+    environment:
+      # 서버 하나가 소식 저장(broker)과 관리(controller)를 모두 맡는다.
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENERS: PLAINTEXT://:19092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://127.0.0.1:19092 # 접속한 프로그램에 알려 주는 주소
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      # Kafka가 스스로 쓰는 주제의 복사본 수. 기본값은 3인데 서버가 하나뿐이다.
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR: 1
+    volumes: [kafka-data:/var/lib/kafka/data]
+    healthcheck:
+      test: /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server 127.0.0.1:19092 > /dev/null
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+secrets:
+  postgres-password:
+    file: ${HOME}/.config/trading-supporter/dev/postgres-password
+  redis-password:
+    file: ${HOME}/.config/trading-supporter/dev/redis-password
+
+volumes:
+  postgres-data:
+  redis-data:
+  kafka-data:
