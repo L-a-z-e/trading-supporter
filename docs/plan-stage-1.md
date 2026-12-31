@@ -347,7 +347,7 @@ PR마다 GitHub Actions가 시험을 모두 돌린다. 실패한 PR은 합치지
 
 | 번호 | 작업 | 요구사항 | 완료를 확인하는 방법 | 배울 것 | 끝남 |
 |---|---|---|---|---|---|
-| 5 | 커밋과 PR 검사 | 없음 | 가짜 비밀번호를 넣은 커밋이 막힌다. PR에서 GitHub Actions가 돈다 | GitHub Actions, gitleaks | [ ] |
+| 5 | 커밋과 PR 검사 | 없음 | 가짜 비밀번호를 넣은 커밋이 막힌다. PR에서 GitHub Actions가 돈다 | GitHub Actions, gitleaks | [x] |
 | 6 | 개발용 PostgreSQL, Redis, Kafka 띄우기 | 없음 | 명령 하나로 셋이 뜨고, 껐다 켜도 데이터가 남는다 | Docker 이미지, 컨테이너, 볼륨, 네트워크, secrets | [ ] |
 | 7 | DB 표와 계정 만들기 | 없음 | Flyway로 일봉 표가 생긴다. 화면 API 계정으로 시세 DB에 쓰면 거절된다 | Flyway, PostgreSQL 계정과 권한 | [ ] |
 | 8 | Kotlin 서버 만들기 | 없음 | `market-data`와 `trading-supporter-api`가 빌드되고, 어긴 의존이 컴파일이나 시험에서 실패한다 | Gradle 여러 모듈, Kotlin 기초, ArchUnit | [ ] |
