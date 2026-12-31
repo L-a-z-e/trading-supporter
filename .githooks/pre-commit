@@ -1,0 +1,10 @@
+#!/bin/sh
+# 커밋할 내용에 비밀번호나 키가 있으면 커밋을 막는다.
+# 저장소를 새로 받으면 한 번 실행한다: git config core.hooksPath .githooks
+
+if ! command -v mise >/dev/null 2>&1; then
+  echo "mise를 찾지 못해 비밀값을 검사할 수 없다. 커밋을 멈춘다." >&2
+  exit 1
+fi
+
+mise exec -- gitleaks git --pre-commit --staged --redact --verbose --no-banner
