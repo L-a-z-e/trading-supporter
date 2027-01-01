@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: trading-supporter-api
+
+server:
+  address: 127.0.0.1 # 내 맥에서만 접속된다
+  port: 18080

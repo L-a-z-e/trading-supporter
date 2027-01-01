@@ -10,3 +10,8 @@ docs/.obsidian/
 # npm이 내려받은 라이브러리와 빌드 결과
 node_modules/
 dist/
+
+# Gradle과 Kotlin의 빌드 결과
+.gradle/
+.kotlin/
+build/

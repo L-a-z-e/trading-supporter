@@ -225,3 +225,40 @@
 - PostgreSQL은 새 DB의 접속을 모든 계정(`public`)에 허용한다. `revoke`로 닫고 필요한 계정만 `grant`로 연다.
 - `\gexec`는 조회 결과로 나온 글자를 SQL로 다시 실행하는 `psql`의 명령이다. 결과가 0행이면 아무것도 실행하지 않으므로 「없으면 만들기」에 쓴다.
 - Compose secrets에 적은 비밀번호는 그 컨테이너 안의 `/run/secrets/이름`에만 나타난다.
+
+## 2027-01-01 Kotlin 서버 만들기
+
+단계 1의 작업 8. 해당하는 요구사항은 없다.
+
+**정한 것**: `server/`에 Gradle 프로젝트 하나를 두고 `market-data`와 `trading-supporter-api`를 만든다. 모듈이 함께 쓰는 설정(Kotlin, JDK 25, JUnit)은 `buildSrc`의 `kotlin-module` 플러그인 하나에 둔다. `market-data`가 쓸 수 있는 패키지는 ArchUnit의 허용 목록으로 정한다. 화면 API는 `127.0.0.1:18080`에서 뜬다.
+
+| 버린 선택지 | 이유 |
+|---|---|
+| 공통 설정을 모듈마다 복사 | 모듈이 8개까지 늘면 JDK를 올릴 때 8곳을 고쳐야 한다 |
+| 루트의 `subprojects {}`에 공통 설정 | 모듈의 `build.gradle.kts`만 봐서는 어떤 설정이 적용됐는지 모른다 |
+| ArchUnit에 금지할 패키지를 적기 | 빠뜨린 것은 통과한다. `java.sql`과 `java.net`만 금지하니 `java.nio`로 파일을 읽는 코드가 통과했다 |
+
+**확인한 것**
+
+| 해 본 것 | 결과 |
+|---|---|
+| `./gradlew build` | 성공, 시험 4개 통과 |
+| `market-data`에서 Spring이나 화면 API의 코드 쓰기 | 컴파일 실패 |
+| `market-data`에서 `java.sql`이나 `java.net.http` 쓰기 | 컴파일은 통과, ArchUnit 시험 실패 |
+| `market-data`의 의존성에 Spring을 더하고 쓰기 | 컴파일은 통과, ArchUnit 시험 실패 |
+| 화면 API 띄우기 | 0.68초 만에 시작. API가 없어 404로 답함 |
+| 와이파이 주소로 접속 | 접속 안 됨 |
+
+GitHub Actions에서 도는 것은 PR을 올린 뒤 확인한다.
+
+**겪은 문제**
+
+- 증상: ArchUnit 시험이 실패해도 터미널에 `AssertionError`만 나와 무엇을 어겼는지 알 수 없었다. 원인: Gradle은 기본으로 시험이 실패한 이유를 줄여서 보여 준다. 해결: `kotlin-module`에 `testLogging.exceptionFormat`을 `FULL`로 적었다.
+- 증상: IntelliJ에서 Kotlin 시험의 실행 버튼이 보이지 않았다. 원인: 저장소의 맨 위 폴더를 열었는데 Gradle 설정은 `server/`에 있어 IntelliJ가 Gradle 프로젝트로 읽지 않았다. 해결: `server/settings.gradle.kts`를 Link Gradle Project로 연결했다.
+
+**배운 원리**
+
+- 404는 서버가 떠서 답한 것이고, 접속이 안 되는 것은 그 포트를 연 프로그램이 없는 것이다.
+- Kotlin은 `?`가 없는 타입에 null을 넣으면 컴파일이 실패한다. 시가, 고가, 저가가 함께 비어야 한다는 관계는 타입으로 적을 수 없어, 객체를 만들 때 `init`의 `require`가 검사한다.
+- 컴파일러는 의존성에 없는 것을 막고, ArchUnit은 JDK처럼 항상 있는 것 중 쓰면 안 되는 것을 막는다. ArchUnit은 `.class`에 적힌 실제 호출을 읽으므로, import만 하고 쓰지 않은 것은 통과한다.
+- Gradle은 `settings.gradle.kts` → `buildSrc`(그 안에서도 settings → build → 소스 컴파일) → 모듈의 `build.gradle.kts` 순서로 읽는다. 작업은 플러그인을 적용해야 생긴다.
