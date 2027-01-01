@@ -31,3 +31,22 @@ jobs:
           install_args: java
       - run: ./gradlew build
         working-directory: server
+
+  collector:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: market-data-collector
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          install_args: python uv
+      # uv.lock에 적힌 버전 그대로 설치한다. pyproject.toml과 맞지 않으면 실패한다.
+      - run: uv sync --locked
+      - run: uv run ruff check
+      - run: uv run ruff format --check
+      - run: uv run mypy src tests
+      - run: uv run pytest

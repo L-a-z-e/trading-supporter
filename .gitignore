@@ -15,3 +15,10 @@ dist/
 .gradle/
 .kotlin/
 build/
+
+# Python 가상 환경과 도구의 캐시
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
