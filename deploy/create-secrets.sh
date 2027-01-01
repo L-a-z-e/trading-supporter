@@ -12,7 +12,8 @@ dir="$HOME/.config/trading-supporter/$1"
 umask 077 # 새로 만드는 폴더와 파일은 본인만 읽을 수 있다
 mkdir -p "$dir"
 
-for name in postgres-password redis-password; do
+for name in postgres-password redis-password \
+  db-migrator-password market-data-collector-password trading-supporter-api-password; do
   if [ -s "$dir/$name" ]; then
     echo "있음: $dir/$name"
   else

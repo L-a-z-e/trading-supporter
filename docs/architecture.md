@@ -684,6 +684,7 @@ DB 이름은 사용자 DB가 `trading_supporter_user`, 시세 DB가 `trading_sup
 | trading-rule-evaluator-batch | 규칙 판정, 몰아서 할 계산 | 컨테이너끼리만 |
 | trading-signal-notifier | 알림 발송 | 컨테이너끼리만 |
 | market-data-collector | 시세 받기 | 컨테이너끼리만 |
+| trading-supporter-db-initializer | PostgreSQL 계정과 DB 만들기. 있으면 건너뛴다. 한 번 실행하고 끝나며 db-migrator보다 먼저 돈다 | 컨테이너끼리만 |
 | trading-supporter-db-migrator | DB 표 만들고 바꾸기(Flyway). 한 번 실행하고 끝난다. 나머지 프로그램은 그 뒤에 켠다 | 컨테이너끼리만 |
 | postgres | 사용자 DB, 시세 DB | `127.0.0.1`에만 |
 | kafka | 소식 전달 | `127.0.0.1`에만 |
