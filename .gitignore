@@ -11,6 +11,10 @@ docs/.obsidian/
 node_modules/
 dist/
 
+# Playwright의 시험 결과
+test-results/
+playwright-report/
+
 # Gradle과 Kotlin의 빌드 결과
 .gradle/
 .kotlin/

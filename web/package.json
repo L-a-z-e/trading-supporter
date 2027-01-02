@@ -1,0 +1,31 @@
+{
+  "name": "trading-supporter-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "build": "vite build",
+    "api-types": "npm ci --prefix tools/api-types && npm run generate --prefix tools/api-types"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "5.109.0",
+    "lightweight-charts": "5.4.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}
