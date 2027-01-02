@@ -12,6 +12,7 @@ dependencies {
     implementation(platform(SpringBootPlugin.BOM_COORDINATES))
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-jdbc")
+    implementation("org.springframework.boot:spring-boot-starter-actuator") // 상태 확인 주소 /actuator/health
     runtimeOnly("org.postgresql:postgresql")
 
     implementation(libs.springdoc)

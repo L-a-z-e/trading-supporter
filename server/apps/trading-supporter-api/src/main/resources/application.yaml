@@ -8,6 +8,8 @@ spring:
     url: jdbc:postgresql://127.0.0.1:15432/trading_supporter_market
     username: trading_supporter_api
     password: ${trading-supporter-api-password}
+    hikari:
+      connection-timeout: 3000 # DB가 꺼졌을 때 기다리는 시간(ms). 기본값은 30초다
 
 server:
   address: 127.0.0.1 # 내 맥에서만 접속된다
