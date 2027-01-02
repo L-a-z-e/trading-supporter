@@ -1,7 +1,17 @@
 spring:
   application:
     name: trading-supporter-api
+  config:
+    # 폴더 안의 파일 이름이 설정 이름, 내용이 값이 된다.
+    import: optional:configtree:${user.home}/.config/trading-supporter/dev/
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:15432/trading_supporter_market
+    username: trading_supporter_api
+    password: ${trading-supporter-api-password}
 
 server:
   address: 127.0.0.1 # 내 맥에서만 접속된다
   port: 18080
+
+springdoc:
+  default-produces-media-type: application/json
